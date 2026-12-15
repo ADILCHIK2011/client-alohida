@@ -14,6 +14,8 @@ const PERMISSION_OPTIONS = [
   { key: 'analytics', label: 'Tahlillar' },
   { key: 'dead-stock', label: 'ABC tahlil' },
   { key: 'nasiya', label: 'Nasiya' },
+  { key: 'expenses', label: 'Xarajatlar' },
+  { key: 'cash-debts', label: 'Qarzlar' },
   { key: 'ai', label: 'AI yordamchi' },
 ];
 

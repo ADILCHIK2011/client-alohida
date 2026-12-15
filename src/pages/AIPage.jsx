@@ -8,6 +8,8 @@ const SUGGESTIONS = [
   "Eng ko'p sotilgan 5 mahsulot qaysilar?",
   'Qoldig`i kam mahsulotlarni ko`rsat',
   "30 kundan beri sotilmagan mahsulotlar bor-yo'q?",
+  'Bu oy xarajatlar qancha bo\'ldi?',
+  'Menga kim qancha pul qarz?',
 ];
 
 export function AIPage() {

@@ -17,6 +17,8 @@ import { SalesHistoryPage } from './pages/SalesHistoryPage';
 import { DeadStockPage } from './pages/DeadStockPage';
 import { AIPage } from './pages/AIPage';
 import { NasiyaPage } from './pages/NasiyaPage';
+import { ExpensesPage } from './pages/ExpensesPage';
+import { CashDebtsPage } from './pages/CashDebtsPage';
 import './styles/theme.css';
 
 function RootRedirect() {
@@ -54,6 +56,12 @@ function App() {
             </Route>
             <Route element={<RequirePermission permission="nasiya" />}>
               <Route path="/nasiya" element={<NasiyaPage />} />
+            </Route>
+            <Route element={<RequirePermission permission="expenses" />}>
+              <Route path="/expenses" element={<ExpensesPage />} />
+            </Route>
+            <Route element={<RequirePermission permission="cash-debts" />}>
+              <Route path="/cash-debts" element={<CashDebtsPage />} />
             </Route>
             <Route element={<RequirePermission permission="analytics" />}>
               <Route path="/analytics" element={<AnalyticsPage />} />

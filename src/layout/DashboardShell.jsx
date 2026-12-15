@@ -17,6 +17,8 @@ import {
   Sun,
   Moon,
   Wallet,
+  Receipt,
+  HandCoins,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { useTheme } from '../hooks/useTheme';
@@ -36,6 +38,8 @@ const NAV = [
   { to: '/sales-history', label: 'Savdolar tarixi', icon: History, permission: 'sales-history' },
   { to: '/dead-stock', label: 'ABC tahlil', icon: PackageX, permission: 'dead-stock' },
   { to: '/nasiya', label: 'Nasiya', icon: Wallet, permission: 'nasiya' },
+  { to: '/expenses', label: 'Xarajatlar', icon: Receipt, permission: 'expenses' },
+  { to: '/cash-debts', label: 'Qarzlar', icon: HandCoins, permission: 'cash-debts' },
   { to: '/workers', label: 'Xodimlar', icon: Users, ownerOnly: true },
   { to: '/analytics', label: 'Tahlillar', icon: BarChart3, permission: 'analytics' },
   { to: '/settings', label: 'Sozlamalar', icon: Settings, ownerOnly: true },
