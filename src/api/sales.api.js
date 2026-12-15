@@ -29,10 +29,11 @@ export function updateSaleItems(id, items) {
   return request(`/sales/${id}/items`, { method: 'PUT', body: { items } });
 }
 
-export function completeSale(id, paymentMethod, debtorId, breakdown) {
+export function completeSale(id, paymentMethod, debtorId, breakdown, customerName) {
   const body = { paymentMethod };
   if (debtorId) body.debtorId = debtorId;
   if (breakdown) body.breakdown = breakdown;
+  if (customerName) body.customerName = customerName;
   return request(`/sales/${id}/complete`, { method: 'POST', body });
 }
 

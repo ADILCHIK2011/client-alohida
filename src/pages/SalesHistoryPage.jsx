@@ -73,6 +73,7 @@ export function SalesHistoryPage() {
         columns: [
           { header: 'Sana', key: 'date', width: 20 },
           { header: 'Kassir', key: 'cashier', width: 16 },
+          { header: 'Mijoz', key: 'customer', width: 16 },
           { header: "To'lov turi", key: 'payment', width: 14 },
           { header: 'Mahsulotlar tafsiloti', key: 'itemsDetail', width: 50 },
           { header: 'Mahsulotlar soni', key: 'itemCount', width: 14, format: 'number' },
@@ -81,6 +82,7 @@ export function SalesHistoryPage() {
         rows: all.map((s) => ({
           date: new Date(s.completedAt).toLocaleString('uz-UZ'),
           cashier: s.cashier?.name || '—',
+          customer: s.customerName || s.debtor?.name || '—',
           payment: paymentMethodLabel(s.paymentMethod),
           itemsDetail: s.items.map((it) => `${it.name} x${formatQuantity(it.quantity, it.unit)}`).join(', '),
           itemCount: s.items.length,
@@ -150,6 +152,7 @@ export function SalesHistoryPage() {
             <tr>
               <th>Sana</th>
               <th>Kassir</th>
+              <th>Mijoz</th>
               <th>To'lov turi</th>
               <th>Mahsulotlar</th>
               <th>Jami</th>
@@ -165,11 +168,11 @@ export function SalesHistoryPage() {
               >
                 <td className="text-base-content/70">{new Date(s.completedAt).toLocaleString('uz-UZ')}</td>
                 <td className="font-medium">{s.cashier?.name || '—'}</td>
+                <td className="text-base-content/70">{s.customerName || s.debtor?.name || '—'}</td>
                 <td>
                   <Badge tone={PAYMENT_BADGE_TONE[s.paymentMethod] || 'neutral'}>
                     {paymentMethodLabel(s.paymentMethod)}
                   </Badge>
-                  {s.debtor?.name && <span className="ml-1.5 text-xs text-base-content/50">{s.debtor.name}</span>}
                 </td>
                 <td>{s.items.length} xil</td>
                 <td className="font-medium">{formatMoney(s.total)}</td>
@@ -189,6 +192,12 @@ export function SalesHistoryPage() {
           onClose={() => setOpenSale(null)}
         >
           <div className="flex flex-col gap-2 font-mono text-sm">
+            {(openSale.customerName || openSale.debtor?.name) && (
+              <div className="mb-1 flex items-center justify-between">
+                <span className="text-base-content/60">Mijoz</span>
+                <span className="font-medium">{openSale.customerName || openSale.debtor?.name}</span>
+              </div>
+            )}
             <div className="mb-1 flex items-center justify-between">
               <span className="text-base-content/60">To'lov turi</span>
               <Badge tone={PAYMENT_BADGE_TONE[openSale.paymentMethod] || 'neutral'}>

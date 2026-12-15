@@ -88,6 +88,13 @@ export function CashierPage() {
   // Mixed ("aralash") payment UI state per ticket id — which of
   // cash/card/online are toggled on, and the amount typed for each.
   const [mixedByTicket, setMixedByTicket] = useState({});
+  // Optional free-text customer tag for a cash/card/online(/mixed) sale —
+  // lets a cashier note who bought it without them being a registered
+  // nasiya debtor. Keyed by ticket id for the same reason as paymentMethods
+  // above. Not used for the standalone Nasiya button flow — sales.
+  // controller.js's complete() falls back to the chosen debtor's name there
+  // instead (see handleNasiyaPick's 'full' branch).
+  const [customerNames, setCustomerNames] = useState({});
   // In-progress edits to a line's quantity field, keyed by productId — lets
   // a cashier type "30" once for a bulk item instead of tapping "+" 30 times.
   const [qtyDrafts, setQtyDrafts] = useState({});
@@ -392,6 +399,12 @@ export function CashierPage() {
   }
 
   const selectedPayment = activeTicket ? paymentMethods[activeTicket._id] : null;
+  const customerNameDraft = activeTicket ? customerNames[activeTicket._id] || '' : '';
+
+  function setCustomerNameDraft(value) {
+    if (!activeTicket) return;
+    setCustomerNames((prev) => ({ ...prev, [activeTicket._id]: value }));
+  }
 
   const EMPTY_MIXED = {
     cash: { on: false, amount: '' },
@@ -441,15 +454,19 @@ export function CashierPage() {
     });
   }
 
-  async function finishTicket(paymentMethod, debtorId, breakdown) {
+  async function finishTicket(paymentMethod, debtorId, breakdown, customerName) {
     const ticketId = activeTicket._id;
-    await completeSale(ticketId, paymentMethod, debtorId, breakdown);
+    await completeSale(ticketId, paymentMethod, debtorId, breakdown, customerName);
     setTickets((prev) => prev.filter((t) => t._id !== ticketId));
     setPaymentMethods((prev) => {
       const { [ticketId]: _omit, ...rest } = prev;
       return rest;
     });
     setMixedByTicket((prev) => {
+      const { [ticketId]: _omit, ...rest } = prev;
+      return rest;
+    });
+    setCustomerNames((prev) => {
       const { [ticketId]: _omit, ...rest } = prev;
       return rest;
     });
@@ -461,14 +478,20 @@ export function CashierPage() {
     if (selectedPayment === 'mixed' && !mixedValid) return;
     setCompleting(true);
     try {
+      const trimmedCustomerName = customerNameDraft.trim() || undefined;
       if (selectedPayment === 'mixed') {
         const breakdown = MIXED_METHODS.filter((m) => activeMixed[m.value].on).map((m) => ({
           method: m.value,
           amount: Number(activeMixed[m.value].amount),
         }));
-        await finishTicket('mixed', activeMixed.nasiya.on ? activeMixed.nasiya.debtorId : undefined, breakdown);
+        await finishTicket(
+          'mixed',
+          activeMixed.nasiya.on ? activeMixed.nasiya.debtorId : undefined,
+          breakdown,
+          trimmedCustomerName
+        );
       } else {
-        await finishTicket(selectedPayment);
+        await finishTicket(selectedPayment, undefined, undefined, trimmedCustomerName);
       }
     } catch (err) {
       setScanError(err.message);
@@ -853,6 +876,16 @@ export function CashierPage() {
               >
                 {activeTicket.total.toLocaleString()} so'm
               </span>
+            </div>
+            <div className="mb-3">
+              <span className="mb-1.5 block text-xs text-base-content/50">Mijoz ismi (ixtiyoriy)</span>
+              <input
+                type="text"
+                className="input input-bordered input-sm w-full"
+                placeholder="Masalan: Aziz aka"
+                value={customerNameDraft}
+                onChange={(e) => setCustomerNameDraft(e.target.value)}
+              />
             </div>
             <div className="mb-3">
               <span className="mb-1.5 block text-xs text-base-content/50">To'lov turi</span>
